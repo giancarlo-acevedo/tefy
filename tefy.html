@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEFY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #FFF8EE;
+      --gold: #C9A84C;
+      --gold-light: #EDE0C4;
+      --text: #3D3025;
+      --text-light: #7A6553;
+    }
+
+    body {
+      background: var(--cream);
+      min-height: 100vh;
+      font-family: 'Lato', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Estrellas de fondo */
+    .stars {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0;
+      animation: twinkle var(--dur) ease-in-out infinite var(--del);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 0.35; transform: scale(1); }
+    }
+
+    /* Pantallas */
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tarjeta */
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 2.5rem 2rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 4px 40px rgba(201, 168, 76, 0.13);
+      border: 1px solid var(--gold-light);
+    }
+
+    /* Pantalla título */
+    .title-main {
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      letter-spacing: 1.5rem;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .title-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Botones */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Lato', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: white;
+      letter-spacing: 0.04rem;
+    }
+
+    .btn-primary:hover {
+      background: #b8943f;
+      transform: translateY(-1px);
+    }
+
+    .btn-option {
+      background: var(--cream);
+      color: var(--text);
+      border: 1.5px solid var(--gold-light);
+      margin-bottom: 0.75rem;
+      text-align: left;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .btn-option:hover {
+      background: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    /* Etiqueta de capítulo */
+    .chapter-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.18rem;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .chapter-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      line-height: 1.3;
+    }
+
+    /* Texto narrativo */
+    .chapter-text {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--text-light);
+      margin-bottom: 1.2rem;
+    }
+
+    .chapter-text p { margin-bottom: 1rem; }
+
+    /* Cita destacada */
+    .quote {
+      border-left: 3px solid var(--gold);
+      padding: 0.8rem 1.2rem;
+      margin: 1.5rem 0;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      background: var(--cream);
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Divisor */
+    .divider {
+      text-align: center;
+      color: var(--gold);
+      letter-spacing: 0.6rem;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    /* Puntos de progreso */
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      transition: background 0.3s;
+    }
+
+    .dot.active { background: var(--gold); }
+
+    .quiz-progress {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.06rem;
+    }
+
+    /* Decoración */
+    .deco {
+      color: var(--gold);
+      text-align: center;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.4rem;
+    }
+
+    /* Pantalla de verificación correcta */
+    .pass-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+
+    /* Pantalla final */
+    .final-stars {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 1.8rem;
+      letter-spacing: 0.5rem;
+      color: var(--gold);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .final-message {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      line-height: 2;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .nav-row { margin-top: 2rem; }
+
+    @media (max-width: 480px) {
+      .title-main { font-size: 3.2rem; letter-spacing: 0.9rem; }
+      .card { padding: 1.8rem 1.2rem; }
+      .chapter-title { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- ══════════════════ TÍTULO ══════════════════ -->
+<div class="screen active" id="screen-title">
+  <div class="card" style="text-align:center;">
+    <div class="deco">✦ ✦ ✦</div>
+    <h1 class="title-main">TEFY</h1>
+    <p class="title-sub">¿Eres tú?</p>
+    <button class="btn btn-primary" onclick="startQuiz()">Sí, soy yo</button>
+  </div>
+</div>
+
+<!-- ══════════════════ QUIZ ══════════════════ -->
+<div class="screen" id="screen-quiz">
+  <div class="card">
+    <div class="quiz-progress" id="quiz-progress">Pregunta 1 de 4</div>
+    <div class="progress" id="quiz-dots"></div>
+    <h2 class="chapter-title" id="quiz-question" style="font-size:1.35rem; margin-bottom:1.5rem;"></h2>
+    <div id="quiz-options"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ RESPUESTA INCORRECTA ══════════════════ -->
+<div class="screen" id="screen-wrong">
+  <div class="card" style="text-align:center;">
+    <div class="deco" style="font-size:2rem; margin-bottom:1rem;">🌿</div>
+    <h2 class="chapter-title" style="text-align:center; font-size:1.4rem;">
+      Este juego no es para ti...
+    </h2>
+    <p class="chapter-text" style="text-align:center;">aunque eres bienvenida a intentarlo 😊</p>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="resetGame()">Volver al inicio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ VERIFICACIÓN EXITOSA ══════════════════ -->
+<div class="screen" id="screen-pass">
+  <div class="card" style="text-align:center;">
+    <div class="deco">✦ ✦ ✦</div>
+    <p class="pass-title">¡Sí eres tú, Estefy! ✨</p>
+    <p class="chapter-text" style="text-align:center; margin-top:0.5rem;">
+      Este juego fue hecho para ti.<br>Tómate tu tiempo.
+    </p>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-prologue')">Comenzar ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PRÓLOGO ══════════════════ -->
+<div class="screen" id="screen-prologue">
+  <div class="card">
+    <div class="deco">✦</div>
+    <p class="chapter-text" style="font-family:'Playfair Display',serif; font-style:italic; font-size:1.15rem; color:var(--text); line-height:2; text-align:center;">
+      "Esta es la historia de una niña que es un pedacito de cielo en la tierra, que con su espíritu busca ayudar a los demás y que tiene un corazón muy grande."
+    </p>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch1')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO I ══════════════════ -->
+<div class="screen" id="screen-ch1">
+  <div class="card">
+    <p class="chapter-label">Capítulo I</p>
+    <h2 class="chapter-title">La niña de las zapatillas</h2>
+    <div class="chapter-text">
+      <p>Cuando Estefy tenía 8 años, su papá la bautizó. Fue él quien la tomó de la mano y la llevó a dar ese paso de fe — el mismo hombre que velaba por ella, que la cuidaba, que se preocupaba de que no le faltara nada.</p>
+      <p>Un día, ese mismo papá le compró unas zapatillas. Solo a ella. La mamá también las quería — y eso generó sus propias tensiones en el hogar.</p>
+    </div>
+    <div class="quote">
+      No era una familia perfecta. La mamá de Estefy a veces sentía algo parecido a los celos hacia su propia hija — esas cosas raras y humanas que pasan en los hogares reales. Pero a pesar de eso, la familia seguía siendo familia. Seguía unida. Seguía junta. Porque el amor, aunque a veces venga mezclado con cosas difíciles de entender, siempre encontraba la manera de mantenerse.
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch2')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO II ══════════════════ -->
+<div class="screen" id="screen-ch2">
+  <div class="card">
+    <p class="chapter-label">Capítulo II</p>
+    <h2 class="chapter-title">El abuelo y los números</h2>
+    <div class="chapter-text">
+      <p>Hay personas que uno recuerda no por lo que acumularon, sino por lo que entregaron. El abuelo materno de Estefy era así — independiente, inteligente, trabajador y deportista. Un hombre fiel a su iglesia, fiel a su esposa hasta el último día, admirado por toda la familia.</p>
+      <p>Y en algún momento de esos años, se sentó con Estefy a enseñarle a factorizar.</p>
+      <p>Podría parecer un detalle pequeño. Pero habla de algo grande: el tiempo que eligió darle, la paciencia con que lo hizo, el amor que se escondía en cada explicación.</p>
+    </div>
+    <div class="quote">
+      Hay personas que dejan huella no por lo que tienen, sino por lo que entregan. Esas lecciones no se olvidan. Y Estefy lo sabe.
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch3a')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO III — Parte I ══════════════════ -->
+<div class="screen" id="screen-ch3a">
+  <div class="card">
+    <p class="chapter-label">Capítulo III · Parte I</p>
+    <h2 class="chapter-title">La misionera de los pueblitos</h2>
+    <div class="chapter-text">
+      <p>A los 25 años, Estefy se fue de misionera a Brasil. No a la costa, sino al interior — a los pueblitos donde la vida es más silenciosa y los caminos más largos. Año y medio lejos de casa, siempre de a dos.</p>
+      <p>Cada día comenzaba igual: con una oración pidiendo protección. No era un ritual vacío — era una conversación real con quien ella sabe que escucha. Siempre ha sabido que el Padre Celestial la cuida.</p>
+      <p>Un día, estando en el campo, se acercó una jauría de perros. Varios. Con esa energía que uno reconoce de inmediato como peligrosa.</p>
+      <p>Se acercaron. Se acercaron más.</p>
+      <p>Y entonces — se detuvieron.</p>
+      <p>Como si algo detrás de ellas les hubiera hablado. Como si hubieran sentido una presencia que no estaba visible para nadie más. Los perros dieron media vuelta y se fueron.</p>
+      <p>Estefy no necesitó explicación. Ella ya sabía.</p>
+    </div>
+    <div class="quote">
+      El Padre Celestial la cuida. Ese día lo volvió a confirmar.
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch3b')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO III — Parte II ══════════════════ -->
+<div class="screen" id="screen-ch3b">
+  <div class="card">
+    <p class="chapter-label">Capítulo III · Parte II</p>
+    <h2 class="chapter-title">El precio de una oración</h2>
+    <div class="chapter-text">
+      <p>Estefy tenía una compañera de misión que era alta, que caminaba rápido, y que no se preocupaba mucho por ella. Iban juntas, pero cada una en su propio ritmo.</p>
+      <p>Un día, Estefy oró.</p>
+    </div>
+    <div class="quote">
+      "Padre Celestial, no importa el precio. Pero me gustaría que mi compañera se preocupara por mí."
+    </div>
+    <div class="chapter-text">
+      <p>Al terminar la oración, Estefy cayó al suelo. De mala forma. Quedó lesionada — ya no podía caminar bien.</p>
+      <p>Y su compañera empezó a cuidarla.</p>
+      <p>La relación cambió por completo. Porque a veces las oraciones se responden de formas que no esperamos — y el precio, aunque duele, siempre tiene sentido después.</p>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch5')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO IV (La voz del templo) ══════════════════ -->
+<div class="screen" id="screen-ch5">
+  <div class="card">
+    <p class="chapter-label">Capítulo IV</p>
+    <h2 class="chapter-title">La voz del templo</h2>
+    <div class="chapter-text">
+      <p>Hubo un tiempo en que Estefy cargó algo muy pesado. Una depresión que no pedía permiso para quedarse.</p>
+      <p>En medio de eso, fue al Templo de Santiago.</p>
+      <p>El templo es un lugar distinto al resto del mundo. Desde que uno entra, algo cambia. El ruido de afuera desaparece — no solo el sonido, sino el peso. Hay una atmósfera de silencio que no es ausencia, sino presencia. Una luz que no viene solo de las ventanas. Una paz que no se explica, pero se siente en el cuerpo, en la respiración, en cómo de repente uno puede volver a estar quieto.</p>
+      <p>Los que han estado ahí dicen que es el lugar más cercano a Dios que existe en la tierra. No es una frase bonita — es lo que se vive adentro.</p>
+      <p>Estefy lo sabe. Por eso fue.</p>
+    </div>
+    <div style="margin: 1.5rem 0;">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Templo_de_Santiago%2C_Providencia_20220501_02.jpg"
+        alt="Templo de Santiago"
+        style="width:100%; border-radius:10px; display:block; box-shadow: 0 2px 16px rgba(201,168,76,0.18);"
+      >
+      <p style="font-size:0.78rem; color:var(--text-light); text-align:center; margin-top:0.5rem; font-style:italic;">Templo de Santiago, Chile</p>
+    </div>
+    <div class="chapter-text">
+      <p>Y ahí, en ese silencio cargado de algo más grande que ella, escuchó una voz.</p>
+      <p>Era la voz de su abuela paterna — que ya llevaba años fallecida. Una mujer de carácter fuerte, inconfundible.</p>
+    </div>
+    <div class="quote">
+      "Párате. Sal adelante."
+    </div>
+    <div class="chapter-text">
+      <p>Dicho con su tono. Con su manera. Sin adornos.</p>
+      <p>Ese momento le dio algo que ningún otro momento le había dado.</p>
+    </div>
+    <div class="divider">✦ ✦ ✦</div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="showScreen('screen-ch6')">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ CAPÍTULO V ══════════════════ -->
+<div class="screen" id="screen-ch6">
+  <div class="card">
+    <p class="chapter-label">Capítulo V</p>
+    <h2 class="chapter-title">Estefy hoy</h2>
+    <div class="chapter-text">
+      <p>Estefy ya tiene más de 35 años — aunque nadie se lo creería mirándola. Su fe no es algo que practica los domingos y guarda el resto de la semana. Es parte de quien es, de cómo camina, de cómo mira a los demás.</p>
+      <p>Le gustan los dulces. Le gusta leer. Le gusta reflexionar sobre las escrituras. Y quiere con todo a su familia directa — especialmente a Mathias, su hermano menor, que cuando ella está triste la mira a los ojos, la abraza, y a veces se le escapan las lágrimas de solo verla afectada.</p>
+    </div>
+    <div class="divider">✦</div>
+    <p style="font-family:'Playfair Display',serif; font-style:italic; font-size:1.05rem; color:var(--text); text-align:center; margin-bottom:1.2rem; line-height:1.7;">
+      ¿Cómo describirías a Estefy?
+    </p>
+    <button class="btn btn-option" onclick="showScreen('screen-final')">
+      La bella niña que se siente su abrazo horas después de despedirse de ella
+    </button>
+    <button class="btn btn-option" onclick="showScreen('screen-final')">
+      Un angelito que ilumina con su corazón a los que están a su alrededor
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ PANTALLA FINAL ══════════════════ -->
+<div class="screen" id="screen-final">
+  <div class="card" style="text-align:center;">
+    <div class="final-stars">✦ ✶ ✦ ✶ ✦</div>
+    <p class="final-message">
+      "Esto son apenas recuerdos, quizás mal representados, quizás algo exagerado. Pero sentí la inspiración de tratar de hacerlo. Agradezco haberte conocido y todo lo que me has enseñado."
+    </p>
+    <div style="margin-top:2.5rem;">
+      <button class="btn btn-primary" onclick="resetGame()">Volver al inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Estrellas de fondo
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top  = Math.random() * 100 + '%';
+    s.style.setProperty('--dur', (3 + Math.random() * 4) + 's');
+    s.style.setProperty('--del', (Math.random() * 6) + 's');
+    starsEl.appendChild(s);
+  }
+
+  // Preguntas de verificación
+  const questions = [
+    {
+      q: '¿Cuándo es tu fecha de nacimiento?',
+      options: ['15 de marzo', '22 de abril', '22 de marzo', '8 de febrero'],
+      correct: 2
+    },
+    {
+      q: '¿Cuál es tu sabor de alfajor favorito?',
+      options: ['Naranja', 'Maní', 'Frambuesa', 'Manjar', 'No sé qué me estás preguntando'],
+      correct: 2
+    },
+    {
+      q: '¿Cuál es el libro del que tienes una hoja doblada?',
+      options: ['Moroni', '2 Nefi', '1 Nefi', '3 Nefi', '4 Nefi'],
+      correct: 3
+    },
+    {
+      q: '¿Cómo le decías a tu compañero de trabajo?',
+      options: ['Insecto', 'Parásito', 'Larva', 'Gusano'],
+      correct: 2
+    }
+  ];
+
+  let currentQ = 0;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startQuiz() {
+    currentQ = 0;
+    renderQuestion();
+    showScreen('screen-quiz');
+  }
+
+  function renderQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('quiz-progress').textContent =
+      'Pregunta ' + (currentQ + 1) + ' de ' + questions.length;
+
+    // Puntos de progreso
+    const dotsEl = document.getElementById('quiz-dots');
+    dotsEl.innerHTML = '';
+    questions.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === currentQ ? ' active' : '');
+      dotsEl.appendChild(d);
+    });
+
+    document.getElementById('quiz-question').textContent = q.q;
+
+    const optsEl = document.getElementById('quiz-options');
+    optsEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-option';
+      btn.textContent = opt;
+      btn.onclick = () => checkAnswer(i);
+      optsEl.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(idx) {
+    if (idx !== questions[currentQ].correct) {
+      showScreen('screen-wrong');
+      return;
+    }
+    currentQ++;
+    if (currentQ >= questions.length) {
+      showScreen('screen-pass');
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function resetGame() {
+    currentQ = 0;
+    showScreen('screen-title');
+  }
+</script>
+</body>
+</html>
